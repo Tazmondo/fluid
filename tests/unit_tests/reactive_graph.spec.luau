@@ -558,7 +558,7 @@ TEST(
 			local destroyed = false
 
 			local output = for_keys(input, function(v, i)
-				local s = source()
+				local s = source(nil :: string?)
 
 				effect(function()
 					s(tostring(v()))
