@@ -28,7 +28,7 @@ local function source<T>(initial_value: T): types.Source<T>
 			graph.push_dependency(node)
 			return node.cached_value
 		end
-	end :: types.Source<T>
+	end
 end
 
 return source :: (<T>(value: T) -> types.Source<T>) & (<T>() -> types.Source<T>)
