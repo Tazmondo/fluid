@@ -287,6 +287,7 @@ local function update_node<T>(node: ReactiveNode<T>): result.Identity<T, string>
 
 	if not should_reevaluate then
 		node.state = "clean"
+		push_dependency(node)
 		return result.ok(node.cached_value)
 	end
 
@@ -360,6 +361,7 @@ local function evaluate_node<T>(node: SourceNode<T> | ReactiveNode<T>): result.I
 		return update_node(node :: ReactiveNode<T>)
 	else
 		node.state = "clean" :: any
+		push_dependency(node)
 		return result.ok(node.cached_value)
 	end
 end
