@@ -979,6 +979,42 @@ TEST(
 
 			CHECK(node() == "truthy condition")
 		end
+		CASE("keeps a dependency read while it's dirty but unchanged")
+		do
+			local quests = fluid.source({ A = 1 })
+			local picked = fluid.source(nil :: string?)
+
+			local selected = fluid.derive(function()
+				quests()
+				return picked() or "A"
+			end)
+			local status = fluid.derive(function()
+				return if selected() == "A" then "tracking" else "trackable"
+			end)
+			local condition = fluid.derive(function()
+				return status() == "trackable"
+			end)
+			local shown = fluid.show(condition, function()
+				return "button"
+			end)
+
+			local seen_shown, seen_status
+			fluid.deferred(function()
+				seen_shown = shown()
+			end)
+			fluid.effect(function()
+				seen_status = status()
+			end)
+			graph.flush_deferred_nodes()
+
+			quests({ A = 1 })
+			graph.flush_deferred_nodes()
+			picked("B")
+			graph.flush_deferred_nodes()
+
+			CHECK(seen_status == "trackable")
+			CHECK(seen_shown == "button")
+		end
 	end)
 )
 
